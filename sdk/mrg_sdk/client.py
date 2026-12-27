@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from .binary import CPU_INPUT, PAIR, read_regular, unsigned
@@ -104,8 +105,10 @@ class Client:
             raise ValueError(f"{kind} requires {arity} input files")
         src, dest = Path(source).absolute(), Path(output).absolute()
         if backend in ("auto", "cpu"):
-            cmd = [self.root / "backends/heterogeneous/mrg", "run", src, dest, *paths,
-                   "--repeat", str(repeat)]
+            entry = [self.root / "backends/heterogeneous/mrg"]
+            if kind == "MRGR0001" and backend == "auto":
+                entry = [sys.executable, "-B", self.root / "sdk/mrg_sdk/reduction_auto.py"]
+            cmd = [*entry, "run", src, dest, *paths, "--repeat", str(repeat)]
             if dims:
                 cmd += ["--shape", *dims]
             if backend == "cpu":

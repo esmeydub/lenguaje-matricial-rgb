@@ -37,11 +37,16 @@ def routing(work):
         assert invoke.call_args.args[0][0] == ROOT / "backends/gpu/mrg"
 
         invoke.return_value = b'{"backend":"cpu"}'
-        for backend in ("auto", "cpu"):
-            client.run_data(SOURCE, [words], out, backend=backend, repeat=2)
-            command = invoke.call_args.args[0]
-            assert command[0] == ROOT / "backends/heterogeneous/mrg"
-            assert ("--cpu" in command) == (backend == "cpu")
+        client.run_data(SOURCE, [words], out, backend="auto", repeat=2)
+        assert invoke.call_args.args[0] == [
+            sys.executable, "-B", ROOT / "sdk/mrg_sdk/reduction_auto.py", "run", SOURCE, out, words,
+            "--repeat", "2",
+        ]
+        client.run_data(SOURCE, [words], out, backend="cpu", repeat=2)
+        assert invoke.call_args.args[0][0] == ROOT / "backends/heterogeneous/mrg"
+        assert invoke.call_args.args[0][-1] == "--cpu"
+        client.run_data(vector, [words, words], out, backend="auto")
+        assert invoke.call_args.args[0][0] == ROOT / "backends/heterogeneous/mrg"
 
 
 def run_cli(work, backend):
