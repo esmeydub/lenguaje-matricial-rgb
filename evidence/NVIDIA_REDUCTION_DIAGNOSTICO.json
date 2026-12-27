@@ -1,0 +1,567 @@
+{
+  "alternating_controls": {
+    "default": [
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 1
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 2
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 3
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 4
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 5
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 6
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 7
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 8
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 9
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 10
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 11
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 12
+      },
+      {
+        "exit_code": 124,
+        "last_trace": "TRACE before logical_device",
+        "run": 13
+      },
+      {
+        "exit_code": 1,
+        "last_trace": "vkCreateDevice(d.physical, &device, NULL, &d.device) failed: VkResult -4",
+        "run": 14
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 15
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 16
+      },
+      {
+        "exit_code": 124,
+        "last_trace": "TRACE before logical_device",
+        "run": 17
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 18
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 19
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 20
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 21
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 22
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 23
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 24
+      }
+    ],
+    "no-mesa-layer": [
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 1
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 2
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 3
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 4
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 5
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 6
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 7
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 8
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 9
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 10
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 11
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 12
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 13
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 14
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 15
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 16
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 17
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 18
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 19
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 20
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 21
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 22
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 23
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 24
+      }
+    ],
+    "no-nouveau": [
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 1
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 2
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 3
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 4
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 5
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 6
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 7
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 8
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 9
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 10
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 11
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 12
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 13
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 14
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 15
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 16
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 17
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 18
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 19
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 20
+      },
+      {
+        "exit_code": 1,
+        "last_trace": "vkCreateDevice(d.physical, &device, NULL, &d.device) failed: VkResult -4",
+        "run": 21
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 22
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 23
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 24
+      }
+    ],
+    "nvidia": [
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 1
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 2
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 3
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 4
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 5
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 6
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 7
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 8
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 9
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 10
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 11
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 12
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 13
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 14
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 15
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 16
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 17
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 18
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 19
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 20
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 21
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 22
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 23
+      },
+      {
+        "exit_code": 0,
+        "last_trace": "TRACE after destroy_instance",
+        "run": 24
+      }
+    ]
+  },
+  "device": "NVIDIA RTX 2000 Ada Generation Laptop GPU",
+  "driver": "550.163.01",
+  "focused_default": [
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 1
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 2
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 3
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 4
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 5
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 6
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 7
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 8
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 9
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 10
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 11
+    },
+    {
+      "last_trace": "TRACE before logical_device",
+      "run": 12
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 13
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 14
+    },
+    {
+      "last_trace": "TRACE after destroy_instance",
+      "run": 15
+    },
+    {
+      "last_trace": "vkCreateDevice(d.physical, &device, NULL, &d.device) failed: VkResult -4",
+      "run": 16
+    }
+  ],
+  "formal_stage": "vkCreateDevice",
+  "input": [
+    10,
+    20,
+    30
+  ],
+  "timeout_seconds_per_native_control": 3
+}

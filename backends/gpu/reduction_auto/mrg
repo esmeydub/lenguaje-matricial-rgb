@@ -1,0 +1,38 @@
+#!/usr/bin/env -S python3 -B
+"""Run the MRG reduction with automatic NVIDIA Vulkan driver isolation."""
+import argparse
+import os
+from pathlib import Path
+import sys
+
+from launcher import TimedOut, execute
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    for mode in ("run", "verify", "bench"):
+        command = sub.add_parser(mode)
+        command.add_argument("source", type=Path)
+        command.add_argument("--device", default="gpu", choices=("gpu", "discrete", "integrated", "software"))
+        if mode == "run":
+            command.add_argument("vector", type=Path)
+            command.add_argument("output", type=Path)
+        elif mode == "bench":
+            command.add_argument("--record", type=Path)
+    args = parser.parse_args()
+    try:
+        result, selected = execute(args, os.environ)
+    except TimedOut as error:
+        parser.exit(124, f"MRG_REDUCTION_TIMEOUT: {error}\n")
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"MRG_REDUCTION_AUTO_REJECT: {error}\n")
+    if selected:
+        print(f"MRG_REDUCTION_ICD: {selected.name}", file=sys.stderr, flush=True)
+    sys.stdout.buffer.write(result.stdout)
+    sys.stderr.buffer.write(result.stderr)
+    return result.returncode if result.returncode >= 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,8 @@
+{
+  "base_tag": "0.1.0-experimental.1",
+  "channel": "experimental",
+  "entry_point": "backends/gpu/reduction_auto/mrg",
+  "license": "Apache-2.0",
+  "profile": "MRGR0001",
+  "version": "0.1.0-experimental.2"
+}
