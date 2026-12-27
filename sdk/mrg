@@ -12,12 +12,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=VERSION)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("inspect", "compile", "eval", "data-run", "data-plan", "catalog", "open", "verify-tree"):
+    for name in ("inspect", "compile", "eval", "data-run", "data-plan", "catalog", "regions", "region-build",
+                 "open", "verify-tree"):
         cmd = sub.add_parser(name)
         if name != "verify-tree":
             cmd.add_argument("source", type=Path)
         if name in ("compile", "data-run"):
             cmd.add_argument("output", type=Path)
+        if name in ("regions", "region-build"):
+            cmd.add_argument("layout", type=Path)
+        if name == "region-build":
+            cmd.add_argument("proposal", type=Path)
+            cmd.add_argument("output", type=Path)
+            cmd.add_argument("--allow", required=True)
         if name == "eval":
             cmd.add_argument("first", type=int)
             cmd.add_argument("second", type=int)
@@ -33,6 +40,7 @@ def main():
             cmd.add_argument("--length", type=int)
         if name == "open":
             cmd.add_argument("--db", type=Path)
+            cmd.add_argument("--quote-source", type=Path)
     args = parser.parse_args()
     client = Client()
     try:
@@ -50,8 +58,12 @@ def main():
             result = client.plan(args.source, shape=args.shape, length=args.length, repeat=args.repeat)
         elif args.command == "catalog":
             result = client.inspect_catalog(args.source)
+        elif args.command == "regions":
+            result = client.inspect_regions(args.source, args.layout)
+        elif args.command == "region-build":
+            result = client.build_region(args.source, args.layout, args.proposal, args.output, allowed=args.allow)
         elif args.command == "open":
-            client.open_window(args.source, database=args.db)
+            client.open_window(args.source, database=args.db, quote_source=args.quote_source)
             return 0
         else:
             result = client.verify_tree()

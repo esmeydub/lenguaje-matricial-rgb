@@ -1,0 +1,54 @@
+{
+  "region": "pedidos/descuento",
+  "revision": "fd42ab0fd24bf013ab4c06a6b6c655ad590c816756949c4b77523fa29749f3f1",
+  "steps": [
+    {
+      "id": "umbral",
+      "op": "literal",
+      "args": [
+        10000
+      ]
+    },
+    {
+      "id": "debajo",
+      "op": "lt",
+      "args": [
+        "primero",
+        "umbral"
+      ]
+    },
+    {
+      "id": "diez",
+      "op": "literal",
+      "args": [
+        10
+      ]
+    },
+    {
+      "id": "rebaja",
+      "op": "div",
+      "args": [
+        "primero",
+        "diez"
+      ]
+    },
+    {
+      "id": "neto",
+      "op": "sub",
+      "args": [
+        "primero",
+        "rebaja"
+      ]
+    },
+    {
+      "id": "total",
+      "op": "select",
+      "args": [
+        "debajo",
+        "primero",
+        "neto"
+      ]
+    }
+  ],
+  "result": "total"
+}

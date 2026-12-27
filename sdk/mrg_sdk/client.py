@@ -155,10 +155,29 @@ class Client:
             cmd.append("--repair")
         return json.loads(_invoke(cmd, frame=proposal.encode("utf8")))
 
-    def open_window(self, source, *, database=None):
+    def inspect_regions(self, source, layout):
+        from .native_regions import inspect_regions
+
+        return inspect_regions(source, layout)
+
+    def build_region(self, source, layout, proposal, output, *, allowed):
+        from .native_regions import build_region
+
+        return build_region(source, layout, proposal, output, allowed, self.compile)
+
+    def open_window(self, source, *, database=None, quote_source=None):
         kind = _expected(source, DESKTOP)
         if (kind == "MRGADM01") != (database is not None):
             raise ValueError("a database path is required only for MRGADM01")
+        if quote_source is not None:
+            if kind != "MRGADM01":
+                raise ValueError("a native quote source requires MRGADM01")
+            with TemporaryDirectory(prefix="mrg-admin-quote-") as directory:
+                elf = Path(directory) / "quote.elf"
+                self.compile(quote_source, elf)
+                _invoke([self.root / "engine/admin_native/mrg-admin-native", Path(source).absolute(),
+                         "--db", Path(database).absolute(), "--elf", elf], timeout=None)
+            return
         cmd = [self.root / DESKTOP[kind], Path(source).absolute()]
         if database is not None:
             cmd += ["--db", Path(database).absolute()]

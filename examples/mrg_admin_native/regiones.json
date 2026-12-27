@@ -1,0 +1,4 @@
+{
+  "format": "MRGE-REGIONS-1",
+  "rows": ["pedidos/descuento", "pedidos/cotizacion"]
+}
