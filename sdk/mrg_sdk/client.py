@@ -113,6 +113,8 @@ class Client:
             return json.loads(_invoke(cmd))
         if backend not in ("software", "integrated", "discrete") or repeat != 1:
             raise ValueError("explicit Vulkan backends run one request")
+        if kind == "MRGR0001" and backend == "discrete":
+            entry = "backends/gpu/reduction_auto/mrg"
         cmd = [self.root / entry, "run", src, *dims, *paths, dest, "--device", backend]
         return {"backend": backend, "detail": _invoke(cmd).decode().strip()}
 
