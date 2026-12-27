@@ -1,0 +1,30 @@
+#!/usr/bin/python3 -B
+"""Open the MRGUI001 application with native GTK widgets."""
+import argparse
+from pathlib import Path
+import sys
+
+from bundle import load
+from view import Frontend, Gtk
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bundle", type=Path)
+    args = parser.parse_args()
+    try:
+        app = load(args.bundle)
+        available, _ = Gtk.init_check()
+        if not available:
+            raise ValueError("se requiere una sesión gráfica GTK")
+        ui = Frontend(app)
+    except (OSError, ValueError, RecursionError) as error:
+        parser.exit(1, f"MRGUI_REJECT: {error}\n")
+    ui.window.connect("destroy", Gtk.main_quit)
+    ui.window.show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

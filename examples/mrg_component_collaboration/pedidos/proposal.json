@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"id": "cotizacion_primero", "op": "call", "target": "importe", "args": ["primero"]},
+    {"id": "cotizacion_segundo", "op": "call", "target": "importe", "args": ["segundo"]},
+    {"id": "subtotal", "op": "add", "args": ["cotizacion_primero", "cotizacion_segundo"]},
+    {"id": "cargo_manejo", "op": "literal", "value": 11},
+    {"id": "total_con_manejo", "op": "add", "args": ["subtotal", "cargo_manejo"]}
+  ],
+  "result": ["total_con_manejo"]
+}

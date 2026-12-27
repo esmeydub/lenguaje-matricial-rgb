@@ -1,0 +1,2 @@
+# B016-C: perfil experimental de llamada directa
+Dos funciones, destino fijo 1, entrada de módulo 2. CALL [12,0,1] seguido por argumentos [13,0,1]. Solo suma y multiplicación. La longitud cuenta nodos, no el registro auxiliar. U24 de entrada exigido por contrato del arnés; resultado EAX, estado EDX. No recursión ni llamadas arbitrarias. El reconocedor verifica plantillas exactas, no equivalencia general. El arnés C/assembler enlaza los bytes emitidos para probar CALL/RET; no es aún un ELF autónomo MRG. No modifica B016B ni CLI. No se declara seguridad general ni rendimiento.

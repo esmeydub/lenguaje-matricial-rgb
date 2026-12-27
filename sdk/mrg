@@ -1,0 +1,66 @@
+#!/usr/bin/env -S python3 -B
+"""Public experimental MRG command line."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from mrg_sdk import Client, MRGError, VERSION, identify
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("inspect", "compile", "eval", "data-run", "data-plan", "catalog", "open", "verify-tree"):
+        cmd = sub.add_parser(name)
+        if name != "verify-tree":
+            cmd.add_argument("source", type=Path)
+        if name in ("compile", "data-run"):
+            cmd.add_argument("output", type=Path)
+        if name == "eval":
+            cmd.add_argument("first", type=int)
+            cmd.add_argument("second", type=int)
+            cmd.add_argument("--fuel", type=int, default=100)
+        if name in ("data-run", "data-plan"):
+            cmd.add_argument("--shape", type=int, nargs=3)
+            cmd.add_argument("--repeat", type=int, default=1)
+        if name == "data-run":
+            cmd.add_argument("inputs", type=Path, nargs="+")
+            cmd.add_argument("--backend", choices=("auto", "cpu", "software", "integrated", "discrete"),
+                             default="auto")
+        if name == "data-plan":
+            cmd.add_argument("--length", type=int)
+        if name == "open":
+            cmd.add_argument("--db", type=Path)
+    args = parser.parse_args()
+    client = Client()
+    try:
+        if args.command == "inspect":
+            result = identify(args.source)
+        elif args.command == "compile":
+            result = client.compile(args.source, args.output)
+        elif args.command == "eval":
+            value, status = client.evaluate_cpu(args.source, args.first, args.second, args.fuel)
+            result = {"value": value, "status": status}
+        elif args.command == "data-run":
+            result = client.run_data(args.source, args.inputs, args.output, shape=args.shape,
+                                     backend=args.backend, repeat=args.repeat)
+        elif args.command == "data-plan":
+            result = client.plan(args.source, shape=args.shape, length=args.length, repeat=args.repeat)
+        elif args.command == "catalog":
+            result = client.inspect_catalog(args.source)
+        elif args.command == "open":
+            client.open_window(args.source, database=args.db)
+            return 0
+        else:
+            result = client.verify_tree()
+        print(result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, sort_keys=True))
+        return 0
+    except (MRGError, ValueError, OSError) as error:
+        print(f"MRG_SDK: {error}", file=sys.stderr)
+        return getattr(error, "status", 1)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

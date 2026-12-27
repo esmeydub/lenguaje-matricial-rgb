@@ -1,0 +1,7 @@
+35f720c1c9d1d61b91a1b6d7a9759c2289a671923411cac3ddc5c29edb469327  ./backends/cpu/examples/b016a_grammar/mod.rs
+bff6cf85471b93ea9f122d56b090ed339d2c9ae69eee4494f23f5e84d431091d  ./backends/cpu/examples/b016a_native/mod.rs
+efd6da18b4accd6aa0e26eef54ddec5b0b10a0dd20cc102325e391a6784f3633  ./backends/cpu/examples/b016a_semantic/mod.rs
+c446f7f0abbd1b48ae2f248697b3ecea3b6132438754d0e1c1cde1fcd89dd117  ./backends/cpu/examples/mrg_b016a.rs
+dfc460fa342c8ad10d8f9a5f7f707606135e01937ccf345023da449c26de2888  ./decisions/ADR-0016A.md
+c343d8e4859f9990825164af222a8ac619a19bab17c293343aec1149a610240d  ./evidence/B016A_ESTADO.md
+b285b31c798149e34ec3b8daba58a3fbfcc55ed1d739da632878c0c13fae413c  ./tests/b016a_verify.sh

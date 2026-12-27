@@ -1,0 +1,1 @@
+{"steps":[{"id":"cotizado_primero","op":"call","target":"importe","args":["primero"]},{"id":"cotizado_segundo","op":"call","target":"importe","args":["segundo"]},{"id":"subtotal","op":"add","args":["cotizado_primero","cotizado_segundo"]},{"id":"total","op":"add","args":["subtotal","extra"]}],"result":["total"]}

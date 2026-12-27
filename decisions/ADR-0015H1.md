@@ -1,0 +1,2 @@
+# Experimental input profile
+One pixel [4,0,0] denotes identity input U24 little endian, separate from C2. Reads first three bytes from stdin, ignores trailing bytes, rejects premature EOF. Native Linux x86-64 syscalls, bounded 16-byte stack buffer, retry EINTR and short transfers. No arithmetic or general graph integration yet. No unsafe Rust. Blocking I/O requires external deadline where appropriate.

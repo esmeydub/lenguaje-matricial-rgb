@@ -1,0 +1,28 @@
+{
+  "format": "MRG-COMPONENTS-1",
+  "modules": [
+    {
+      "name": "tarifas",
+      "imports": {},
+      "exports": ["cotizar"],
+      "resources": [{"name": "recargo", "type": "u24", "value": 7}],
+      "components": [
+        {"name": "cotizar", "inputs": ["u24"], "outputs": ["u24"], "budget": 6,
+         "body": [["read", "recargo"], ["add", [null,0], [0,0]]], "result": [[1,0]]}
+      ]
+    },
+    {
+      "name": "pedidos",
+      "imports": {"importe": "tarifas/cotizar"},
+      "exports": ["total", "sin_recargo"],
+      "resources": [],
+      "components": [
+        {"name": "total", "inputs": ["u24","u24"], "outputs": ["u24"], "budget": 20,
+         "body": [["call", "@importe", [[null,0]]], ["call", "@importe", [[null,1]]],
+                  ["add", [0,0], [1,0]]], "result": [[2,0]]},
+        {"name": "sin_recargo", "inputs": ["u24","u24"], "outputs": ["u24"], "budget": 1,
+         "body": [["add", [null,0], [null,1]]], "result": [[0,0]]}
+      ]
+    }
+  ]
+}

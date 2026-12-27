@@ -1,0 +1,1 @@
+{"steps":[{"id":"a","op":"call","target":"importe","args":["primero"]},{"id":"b","op":"call","target":"importe","args":["segundo"]},{"id":"suma","op":"add","args":["a","b"]},{"id":"ajuste","op":"literal","value":5},{"id":"total","op":"add","args":["suma","ajuste"]}],"result":["total"]}

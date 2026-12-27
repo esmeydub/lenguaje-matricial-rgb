@@ -1,0 +1,5 @@
+b3286f312d00815e960acfbb3a51d9b0808c1259eb2e20377e01299b5581c3e0  ./backends/cpu/examples/b015i5_grammar/mod.rs
+bfae76e20b34b2f3fd9f343a990ab90833d3d2c2cf36dd5cfa82ce165af34bc8  ./backends/cpu/examples/mrg.rs
+e296f954fd309f5b7c703ffbe3e0519cd9d4ff7f1c750070fe7a85e4b57c535f  ./decisions/ADR-0015I5.md
+67c115e271667eb4fc1813f453830e4af9475dee3fa99cd762370e2b30011121  ./evidence/B015I5_ESTADO.md
+0835243c4c248307b291b3c93ebea9dc57354f5cceac9d60866bfaae3c055f81  ./tests/b015i5_verify.sh

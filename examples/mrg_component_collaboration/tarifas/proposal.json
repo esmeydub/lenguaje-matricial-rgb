@@ -1,0 +1,8 @@
+{
+  "steps": [
+    {"id":"recargo_vigente","op":"read","target":"recargo"},
+    {"id":"recargo_doble","op":"add","args":["recargo_vigente","recargo_vigente"]},
+    {"id":"total","op":"add","args":["base","recargo_doble"]}
+  ],
+  "result": ["total"]
+}

@@ -1,0 +1,7 @@
+160ba2e696232d489770472217f9913371d0c234291bda15165f236c1b44f6ba  ./decisions/ADR-0005.md
+1bf1b82401e571bde81cda970659e12bc11254b12b610adbd57c1dccf61c1389  ./engine/grammar/Cargo.lock
+bd848d781e6bc7b59f36e00b4bb449a592a59f7160ae4b6871728dbe9867f487  ./engine/grammar/Cargo.toml
+b9e9fd63ae2bcbdf80b0df4d435fc7850cd167f6beb7a9c9e17fe92cae661dc5  ./engine/grammar/src/lib.rs
+92968f47da575cee08f31779a4a613dd32dd0634fde163a5bda86a2f55291311  ./evidence/B005_ESTADO.md
+b52a190793b0d5f879c69efa62cf1fef050be6e8a0f0099b60d735faa1c09735  ./research/B005_GRAMATICAS.md
+06d4a08891a37e46add467d934bf5879056372ba1beb429aed26e79fee3c5a55  ./tests/b005_verify.sh

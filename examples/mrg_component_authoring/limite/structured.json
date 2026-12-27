@@ -1,0 +1,1 @@
+{"steps":[{"id":"a","op":"call","target":"importe","args":["primero"]},{"id":"b","op":"call","target":"importe","args":["segundo"]},{"id":"total","op":"add","args":["a","b"]},{"id":"aceptable","op":"less","args":["total","tope"]}],"result":["aceptable"]}

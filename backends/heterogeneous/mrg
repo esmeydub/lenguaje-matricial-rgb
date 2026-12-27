@@ -1,0 +1,218 @@
+#!/usr/bin/env -S python3 -B
+"""Select and execute an MRG data kernel from host inputs to host output."""
+import argparse
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import stat
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+from policy import DEFAULT_MEMORY, GPU_CLASSES, ROOT, Work, choose
+
+HERE = Path(__file__).resolve().parent
+GPU = ROOT / "backends/gpu"
+DEFINES = {"vector": "-DVECTOR", "reduction": "-DREDUCTION", "matmul": "-DMATRIX"}
+PROFILES = {b"MRGV0001": ("vector", GPU), b"MRGR0001": ("reduction", GPU / "reduction"),
+            b"MRGM0001": ("matmul", GPU / "matmul")}
+CFLAGS = ("gcc", "-std=c11", "-O3", "-march=native", "-Wall", "-Wextra", "-Werror")
+
+
+def regular(path, maximum):
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > maximum:
+            raise ValueError(f"expected bounded regular file: {path}")
+        data = stream.read(info.st_size + 1)
+    if len(data) != info.st_size:
+        raise ValueError(f"file length changed: {path}")
+    return data
+
+
+def profile(path, work):
+    contents = regular(path, 64)
+    if contents[:8] not in PROFILES:
+        raise ValueError("unsupported MRG data kernel")
+    kind, directory = PROFILES[contents[:8]]
+    spec = importlib.util.spec_from_file_location(f"mrg_{kind}_profile", directory / "profile.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    source = work / "source.mrg"
+    source.write_bytes(contents)
+    ir = module.decode(source)
+    if kind == "vector":
+        return kind, directory, module.c(ir), module.glsl(ir)
+    return kind, directory, module.c(), module.glsl()
+
+
+def cpumodel():
+    lines = Path("/proc/cpuinfo").read_text().splitlines()
+    return next((line.split(":", 1)[1].strip() for line in lines if line.startswith("model name")), "")
+
+
+def call(args, **kwargs):
+    return subprocess.run(args, check=True, timeout=120, **kwargs)
+
+
+def probe(work):
+    executable = work / "probe"
+    try:
+        call([*CFLAGS, HERE / "probe.c", "-lvulkan", "-o", executable], capture_output=True)
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    devices = {}
+    for kind in GPU_CLASSES:
+        try:
+            lines = call([executable, kind], capture_output=True, text=True).stdout.splitlines()
+            if len(lines) == 2:
+                devices[kind] = [lines[0], int(lines[1])]
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return devices
+
+
+def stage(kind, args, workspace):
+    if kind == "matmul":
+        if args.shape is None:
+            raise ValueError("matrix product requires --shape M K N")
+        work = Work(kind, tuple(args.shape))
+    else:
+        if args.shape is not None or not args.inputs:
+            raise ValueError("vector kernels require input files and infer their length")
+        size = args.inputs[0].stat().st_size
+        if size % 4:
+            raise ValueError("expected whole u32 input words")
+        work = Work(kind, (size // 4,))
+    if len(args.inputs) != len(work.inputs):
+        raise ValueError("incorrect number of input buffers")
+    paths = []
+    for index, (path, size) in enumerate(zip(args.inputs, work.inputs, strict=True)):
+        data = regular(path, size)
+        if len(data) != size:
+            raise ValueError("input buffer size differs from the expected shape")
+        dest = workspace / f"input-{index}.bin"
+        dest.write_bytes(data)
+        paths.append(dest)
+    if len(paths) == 1:
+        paths.append(workspace / "unused")
+    return work, paths
+
+
+def execute(workspace, operation, directory, c_source, shader_source, work, paths, plan, cpu_only=False):
+    kind = "cpu" if cpu_only else plan["backend"]
+    source = workspace / "cpu.c"
+    source.write_text(c_source, encoding="ascii")
+    obj, executable, result = (workspace / name for name in ("cpu.o", "runner", "result.bin"))
+    start = perf_counter_ns()
+    call([*CFLAGS, "-c", source, "-o", obj], capture_output=True, text=True)
+    native = [*CFLAGS, DEFINES[operation], HERE / "runner.c", obj]
+    if kind != "cpu":
+        comp, spv = workspace / "kernel.comp", workspace / "kernel.spv"
+        comp.write_text(shader_source, encoding="ascii")
+        call(["glslc", "--target-env=vulkan1.2", "-O", "-fshader-stage=compute", comp, "-o", spv],
+             capture_output=True, text=True)
+        implementation = GPU / "transfer.c" if operation == "vector" else directory / "job.c"
+        native += ["-DWITH_GPU", implementation, GPU / "device.c", "-lvulkan"]
+    call([*native, "-o", executable], capture_output=True, text=True)
+    build_ns = perf_counter_ns() - start
+    shape = work.shape if operation == "matmul" else (*work.shape, 0, 0)
+    command = [executable, *map(str, shape), str(plan["repetitions"]), *paths]
+    if kind != "cpu":
+        chosen = next(e for e in plan["estimates"] if e["kind"] == kind)
+        name, version = chosen["fingerprint"]
+        command += [spv, kind, name, str(version), str(plan["budget_bytes"])]
+    with result.open("wb") as stream:
+        proc = call(command, stdout=stream, stderr=subprocess.PIPE, text=True)
+    if result.stat().st_size != work.output:
+        raise ValueError("unexpected output size")
+    timing = next(line.split()[1:] for line in proc.stderr.splitlines() if line.startswith("MRG_TIMING\t"))
+    return result, dict(build_ns=build_ns, **dict(zip(
+        ("device_setup_ns", "request_total_ns", "upload_ns", "kernel_ns", "download_ns"),
+        map(int, timing), strict=True)))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="mode", required=True)
+    for mode in ("plan", "run"):
+        cmd = commands.add_parser(mode)
+        cmd.add_argument("source", type=Path)
+        cmd.add_argument("--shape", type=int, nargs=3, metavar=("M", "K", "N"))
+        cmd.add_argument("--repeat", type=int, default=1)
+        cmd.add_argument("--memory-mib", type=int, default=DEFAULT_MEMORY // 1048576)
+        if mode == "plan":
+            cmd.add_argument("--length", type=int)
+        else:
+            cmd.add_argument("output", type=Path)
+            cmd.add_argument("inputs", type=Path, nargs="+")
+            cmd.add_argument("--cpu", action="store_true", help="run the CPU reference for comparison")
+    args = parser.parse_args()
+    try:
+        if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+            raise ValueError("requires Linux x86-64")
+        if not 1 <= args.repeat <= 64 or not 0 <= args.memory_mib <= 1024:
+            raise ValueError("repeat must be 1..64 and memory must be 0..1024 MiB")
+        if args.mode == "run" and os.path.lexists(args.output):
+            raise FileExistsError(args.output)
+        start = perf_counter_ns()
+        with TemporaryDirectory(prefix="mrg-heterogeneous-") as scratch:
+            workspace = Path(scratch)
+            operation, directory, c_source, shader = profile(args.source, workspace)
+            if args.mode == "plan":
+                if operation == "matmul" and args.shape is not None and args.length is None:
+                    work = Work(operation, tuple(args.shape))
+                elif operation != "matmul" and args.length is not None and args.shape is None:
+                    work = Work(operation, (args.length,))
+                else:
+                    raise ValueError("specify --shape for matrices or --length for vectors")
+            else:
+                work, paths = stage(operation, args, workspace)
+            probe_ns = 0
+
+            def detected():
+                nonlocal probe_ns
+                if getattr(args, "cpu", False):
+                    return {}
+                before = perf_counter_ns()
+                devices = probe(workspace)
+                probe_ns = perf_counter_ns() - before
+                return devices
+
+            chosen = choose(work, args.repeat, cpumodel(), args.memory_mib * 1048576, detected)
+            chosen["probe_ns"] = probe_ns
+            chosen["operation"] = operation
+            if args.mode == "run":
+                if args.cpu:
+                    chosen.update(backend="cpu", reason="forced_cpu")
+                try:
+                    result, timing = execute(workspace, operation, directory, c_source, shader, work, paths, chosen)
+                except (OSError, subprocess.SubprocessError) as error:
+                    if chosen["backend"] == "cpu":
+                        raise
+                    details = getattr(error, "stderr", None) or str(error)
+                    if isinstance(details, bytes):
+                        details = details.decode(errors="replace")
+                    chosen.update(failed_gpu=chosen["backend"], backend="cpu", reason="gpu_execution_failed",
+                                  gpu_error=details.strip()[:512])
+                    result, timing = execute(workspace, operation, directory, c_source, shader, work, paths, chosen)
+                with TemporaryDirectory(prefix=".mrg-result-", dir=args.output.parent) as publishing:
+                    candidate = Path(publishing) / "result.bin"
+                    shutil.copyfile(result, candidate)
+                    os.link(candidate, args.output)
+                chosen.update(timing=timing, wall_ns=perf_counter_ns() - start)
+            print(json.dumps(chosen, sort_keys=True))
+    except subprocess.CalledProcessError as error:
+        parser.exit(1, f"MRG_HETERO_REJECT: {(error.stderr or str(error)).strip()}\n")
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        parser.exit(1, f"MRG_HETERO_REJECT: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

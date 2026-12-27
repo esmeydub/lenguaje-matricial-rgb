@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+check(){ sha256sum -c MANIFEST.sha256; for n in $(seq -w 002 015); do sha256sum -c "evidence/B${n}_MANIFEST.sha256"; done; for n in B C D E E2 E3 F1 F2 F2R F3 G G2 H1 H2 H3A H3B; do sha256sum -c "evidence/B015${n}_MANIFEST.sha256"; done; }
+check
+D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+cp -a engine backends "$D/"
+export RUSTFLAGS=-Dunsafe-code CARGO_TARGET_DIR="$D/target"
+for mode in debug release; do
+ flags=(); if [[ $mode == release ]]; then flags=(--release); fi
+ cargo run --locked --offline "${flags[@]}" --manifest-path "$D/backends/cpu/Cargo.toml" --example b015h3b -- "$D/$mode.elf" | tee "$D/$mode.log"
+done
+cmp "$D/debug.elf" "$D/release.elf"
+cmp "$D/debug.log" "$D/release.log"
+check
+echo 'B015H3B_STACK_REUSE: PASS'

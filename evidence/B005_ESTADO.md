@@ -1,0 +1,1 @@
+B001–B004 PASS según evidencia local del fundador. B005 pendiente de compilación local. Fase 03 experimental; fases anteriores no declaradas cerradas. Sin backend ni ejecución. PNG e integridad criptográfica del contenido pendientes.

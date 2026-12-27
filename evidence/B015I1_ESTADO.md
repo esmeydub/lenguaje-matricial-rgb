@@ -1,0 +1,2 @@
+# Estado
+H3B2 validado en equipo del fundador: 4 campañas, 510 válidos y 3490 rechazos por campaña, 34928 bytes de pila acumulada y 846526 bytes ELF. I1 pendiente de compilación y ejecución local. Pruebas previstas: 1000 matrices con región desplazada, igualdad de ELF con emisor H3B2, 4000 ejecuciones contra oráculo, 4000 rechazos estructurales por campaña. No hay autenticación, IR común ni verificador de instrucciones independiente todavía. No sustituye módulos estables.

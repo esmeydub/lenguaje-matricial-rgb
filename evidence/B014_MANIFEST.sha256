@@ -1,0 +1,4 @@
+cda9f621e5d2386e32c75e6ff900d43f065110f0f198d75aae6230eea1b3a4ef  ./backends/elf/examples/b014.rs
+5be171b17eb3afc43f7ae4c01d9f10d995cb391cdf8fcee2ac9142f3d8dd4460  ./decisions/ADR-0014.md
+417cca7e2689bebcde2bcb0ca1924388d7cea5e960befb0e94ed892b87847eaa  ./evidence/B014_ESTADO.md
+ac181f52dfaeb0256eca6fa8521262e7069f28e8331cdaf90cc779ebf48d49e4  ./tests/b014_verify.sh

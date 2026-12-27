@@ -1,0 +1,7 @@
+c5a2a7304db0117fdb85d539babc72d0203c1958ea62584e77d94784b1ecb55b  ./decisions/ADR-0003.md
+54f0086af0d311fcb3817fb68f0f1915c0928c66969c7997974da09eeee9fd5c  ./engine/matrix/Cargo.lock
+1bebeeb780565b9c67fb8ad1c2589d3dddf86c94b2027100a501c65a03fa2733  ./engine/matrix/Cargo.toml
+a3e420e1d2e1853c25fc7774db9051ea51b7867b78f0339ba82d17cab1fcd880  ./engine/matrix/src/lib.rs
+f8a3d4924b5e32063989406cf99608bceaa43bb2d5f309b614e87e1d97bee6aa  ./engine/matrix/tests/contracts.rs
+05e0cea835f5d5824d83894a339feeea0f388d02e69c23536f4e556518d24bc9  ./evidence/B003_ESTADO.md
+11303235b743661f4b5656dbc5cd003783ad8613a9433c7c5e012aeac31da787  ./tests/b003_verify.sh

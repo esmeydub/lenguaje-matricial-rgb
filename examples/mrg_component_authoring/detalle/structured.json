@@ -1,0 +1,1 @@
+{"steps":[{"id":"cotizado","op":"call","target":"importe","args":["base"]},{"id":"debajo","op":"less","args":["cotizado","tope"]}],"result":["cotizado","debajo"]}

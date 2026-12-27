@@ -1,0 +1,7 @@
+ea14f9a4ac7f9e8e63882a68844ce5e0e676550f6f563c7ee006e11de76bf053  ./backends/elf/Cargo.lock
+f242ffc50c703615ac6feb9d80c0837a96adb04e90c4e4e157cf677b872f69e5  ./backends/elf/Cargo.toml
+4975211e3036f24ee4384b23ef163630d0b7e43fccb61ef362febcabcae67704  ./backends/elf/examples/b013.rs
+547742738fa01778fe5bd7d96890401bdf8291eb63d43950165dce4444712cdb  ./backends/elf/src/lib.rs
+cad5cae77b012f391bb3f77981cfd6332c1e92b3ada5e4d10725d0e2be35226a  ./decisions/ADR-0013.md
+08cac2908d1dfb54216d6f543b9006f2022bd5ee3005de776be0b6de23c38695  ./evidence/B013_ESTADO.md
+2c6068af0d16b7bf0759dc55b00854bd4a040d446d16d9de7f0b0b4bb90edd70  ./tests/b013_verify.sh

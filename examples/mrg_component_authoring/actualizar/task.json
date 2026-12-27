@@ -1,0 +1,1 @@
+{"entry":"pedidos/total","args":["primero","segundo"],"inputs":["u24","u24"],"outputs":["u24"],"budget":20,"aliases":["importe"],"resources":[],"edit":true}

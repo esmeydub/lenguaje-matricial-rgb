@@ -1,0 +1,15 @@
+{
+  "format": "MRG-COMPONENTS-1",
+  "modules": [{
+    "name": "administracion",
+    "imports": {},
+    "exports": ["siguiente", "cancelable"],
+    "resources": [],
+    "components": [
+      {"name": "siguiente", "inputs": ["u24"], "outputs": ["u24"], "budget": 2,
+       "body": [["literal","u24",1],["add",[null,0],[0,0]]], "result": [[1,0]]},
+      {"name": "cancelable", "inputs": ["u24"], "outputs": ["bool"], "budget": 2,
+       "body": [["literal","u24",2],["less",[null,0],[0,0]]], "result": [[1,0]]}
+    ]
+  }]
+}

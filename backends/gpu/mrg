@@ -1,0 +1,164 @@
+#!/usr/bin/env -S python3 -B
+"""Compile an RGB vector program and run it with Vulkan or measure it against native CPU."""
+import argparse
+from hashlib import sha256
+import json
+import math
+import os
+from pathlib import Path
+import platform
+from statistics import median
+import subprocess
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+from profile import c, decode, glsl
+
+HERE = Path(__file__).resolve().parent
+CFLAGS = ("-std=c11", "-O3", "-march=native", "-Wall", "-Wextra", "-Werror")
+GLFLAGS = ("--target-env=vulkan1.2", "-O", "-fshader-stage=compute")
+DEVICES = ("gpu", "discrete", "integrated", "software")
+MAX_COUNT = 4194304
+
+
+def build(work, ir):
+    shader, source, exe = (work / name for name in ("kernel.spv", "cpu.c", "runner"))
+    gl = work / "kernel.comp"
+    gl.write_text(glsl(ir), encoding="ascii")
+    source.write_text(c(ir), encoding="ascii")
+    start = perf_counter_ns()
+    subprocess.run(["glslc", *GLFLAGS, gl, "-o", shader], check=True, timeout=30)
+    gl_ns = perf_counter_ns() - start
+    cpu_obj = work / "cpu.o"
+    start = perf_counter_ns()
+    subprocess.run(["gcc", *CFLAGS, "-c", source, "-o", cpu_obj], check=True, timeout=30)
+    cpu_ns = perf_counter_ns() - start
+    start = perf_counter_ns()
+    subprocess.run(["gcc", *CFLAGS, HERE / "runner.c", HERE / "device.c", HERE / "transfer.c",
+                    cpu_obj, "-lvulkan", "-o", exe], check=True, timeout=30)
+    times = dict(spirv_compile_ns=gl_ns, cpu_kernel_compile_ns=cpu_ns,
+                 native_harness_build_ns=perf_counter_ns() - start)
+    sizes = dict(spirv_bytes=shader.stat().st_size, cpu_object_bytes=cpu_obj.stat().st_size,
+                 native_harness_bytes=exe.stat().st_size)
+    return shader, exe, times, sizes
+
+
+def stats(samples):
+    ordered = sorted(samples)
+    center = median(samples)
+    return dict(p50=center, p95=ordered[math.ceil(.95 * len(samples)) - 1],
+                p99=ordered[math.ceil(.99 * len(samples)) - 1],
+                mad=median(abs(x - center) for x in samples), samples=samples)
+
+
+def result_table(stdout):
+    measurements = {}
+    for line in stdout.splitlines():
+        kind, *words = line.split("\t")
+        if kind == "device":
+            kind_id, name, driver, info, api, version, bits, setup = words
+            device = dict(type=int(kind_id), name=name, driver=driver, driver_info=info,
+                          driver_version=int(version), vulkan_version=int(api), timestamp_bits=int(bits),
+                          initialization_ns=int(setup))
+        elif kind == "rss":
+            rss = int(words[0])
+        elif kind == "allocation":
+            n, local, stage, flags = map(int, words)
+            measurements[n] = dict(device_memory_allocation_bytes=local, staging_allocation_bytes=stage,
+                                   staging_memory_flags=flags, samples=[])
+        elif kind == "sample":
+            n, i, setup, *sample = map(int, words)
+            row = measurements[n]
+            assert i == len(row["samples"])
+            row["samples"].append(sample)
+            row["setup_ns"] = setup
+        else:
+            raise ValueError("unknown native measurement")
+    for n, row in measurements.items():
+        row["logical_upload_bytes"] = 8 * n
+        row["logical_download_bytes"] = 8 * n
+        row["timing"] = dict(zip(("cpu_ns", "upload_ns", "kernel_ns", "download_ns", "vulkan_total_ns",
+                                  "host_upload_ns", "submit_wait_ns", "host_download_ns"),
+                                 (stats(col) for col in zip(*row.pop("samples"))), strict=True))
+    return device, measurements, rss
+
+
+def version(command):
+    return subprocess.check_output(command, text=True, timeout=10).splitlines()[0]
+
+
+def record(path, report):
+    with path.open("x", encoding="utf8") as stream:
+        json.dump(report, stream, indent=2, sort_keys=True)
+        stream.write("\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="mode", required=True)
+    for action in ("verify", "bench", "run"):
+        command = commands.add_parser(action)
+        command.add_argument("source", type=Path)
+        command.add_argument("--device", choices=DEVICES, default="gpu")
+        if action == "bench":
+            command.add_argument("--record", type=Path)
+        if action == "run":
+            for field in ("left", "right", "output"):
+                command.add_argument(field, type=Path)
+    args = parser.parse_args()
+    output = getattr(args, "record", None) or getattr(args, "output", None)
+    try:
+        if output and os.path.lexists(output):
+            raise FileExistsError(output)
+        if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+            raise ValueError("requires Linux x86-64")
+        ir = decode(args.source)
+        with TemporaryDirectory(prefix="mrg-gpu-") as scratch:
+            if args.mode == "run":
+                size = args.left.stat().st_size
+                if size != args.right.stat().st_size or size % 4 or size // 4 > MAX_COUNT:
+                    raise ValueError("vectors must have identical u32 lengths within the profile")
+                if size == 0:
+                    with args.output.open("xb"):
+                        pass
+                    print("MRG_VECTOR_RUN: PASS elements=0")
+                    return
+            shader, exe, times, sizes = build(Path(scratch), ir)
+            mapping = f"{ir.first}{ir.second}{ir.left}{ir.right}"
+            command = [exe, shader, args.mode, args.device, mapping]
+            if args.mode == "run":
+                result = subprocess.run([*command, str(size // 4), args.left, args.right],
+                                        capture_output=True, check=True, timeout=60)
+                if len(result.stdout) != 2 * size:
+                    raise ValueError("invalid output length")
+                with args.output.open("xb") as file:
+                    file.write(result.stdout)
+                print(f"MRG_VECTOR_RUN: PASS elements={size // 4}")
+                return
+            host_start = perf_counter_ns()
+            result = subprocess.run(command, capture_output=True, text=True, check=True, timeout=120)
+            host_process_ns = perf_counter_ns() - host_start
+            device, measurements, rss = result_table(result.stdout)
+            if output:
+                report = dict(device=device, measurements=measurements, build=times, artifacts=sizes,
+                              process_ns=host_process_ns, host_peak_rss_kib=rss, platform=platform.platform(),
+                              gcc=version(["gcc", "--version"]), glslc=version(["glslc", "--version"]),
+                              cflags=CFLAGS, glflags=GLFLAGS, affinity=sorted(os.sched_getaffinity(0)),
+                              source_sha256=sha256(args.source.read_bytes()).hexdigest(),
+                              spirv_sha256=sha256(shader.read_bytes()).hexdigest(),
+                              samples_per_length=21, warmup_per_length=5, seed=161001)
+                record(output, report)
+            label = "physical" if device["type"] in (1, 2) else "software"
+            print(f"MRG_VECTOR_{args.mode.upper()}: PASS device={device['name']} type={label} sizes={len(measurements)}")
+    except subprocess.CalledProcessError as error:
+        text = error.stderr
+        if isinstance(text, bytes):
+            text = text.decode(errors="replace")
+        parser.exit(error.returncode if error.returncode == 77 else 1,
+                    (text or f"MRG_VECTOR_REJECT: {error}\n"))
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        parser.exit(1, f"MRG_VECTOR_REJECT: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

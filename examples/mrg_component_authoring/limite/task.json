@@ -1,0 +1,1 @@
+{"entry":"pedidos/bajo_tope","args":["primero","segundo","tope"],"inputs":["u24","u24","u24"],"outputs":["bool"],"budget":20,"aliases":["importe"],"resources":[],"edit":false}

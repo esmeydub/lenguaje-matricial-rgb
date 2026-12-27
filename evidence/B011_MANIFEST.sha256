@@ -1,0 +1,6 @@
+6e26cb633322192b94085e0cfa3c8d41177efb95fee109ed06c2c4394b5a9b16  ./decisions/ADR-0011.md
+2aed896f933765b2f2dbfb3e981650c191e22783999e3303afb9000804c1f479  ./engine/integration/Cargo.lock
+0aa7a82677ac06543ca76f3cdd317c9600504a119882ed1b67e323367020bb06  ./engine/integration/Cargo.toml
+5faaaba43f98669500e5617017c6d427aabd29037a956fc00f43dfca551d6985  ./engine/integration/src/lib.rs
+22ddac2e890292d6394f906cbb3f7ec78770bf5c83f7d7c0b06364c29266d047  ./evidence/B011_ESTADO.md
+6a0e289b28a664d6f90eed7eac1177eefaf86c75ca7e3de26fa526396c0a7b70  ./tests/b011_verify.sh

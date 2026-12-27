@@ -1,0 +1,1 @@
+{"contracts": {"competing_writers": 2, "component_checked": 3, "resource_checked": 4}, "reuse": {"definitions": 6, "duplicated_bytes": 104938, "instances": 100, "outputs_sha256": "2440528a72409db29878142e0c4b7ac7f4d27d3c40386ad5c6a63d147af03dfa", "shared_bytes": 17921}}

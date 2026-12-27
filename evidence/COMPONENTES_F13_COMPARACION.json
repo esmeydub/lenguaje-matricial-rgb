@@ -1,0 +1,186 @@
+{
+  "author": "Codex, autoría directa archivada",
+  "campaigns": [
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 313,
+          "catalog_sha256": "a3190386737084eb6d9cdd863cbaceb48894ef6630990a3c52a0aa191e2640fc",
+          "constructor_ns": 620131,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "{\"steps\":[{\"id\":\"cotizado_primero\",\"op\":\"call\",\"target\":\"importe\",\"args\":[\"primero\"]},{\"id\":\"cotizado_segundo\",\"op\":\"call\",\"target\":\"importe\",\"args\":[\"segundo\"]},{\"id\":\"subtotal\",\"op\":\"add\",\"args\":[\"cotizado_primero\",\"cotizado_segundo\"]},{\"id\":\"total\",\"op\":\"add\",\"args\":[\"subtotal\",\"extra\"]}],\"result\":[\"total\"]}\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "structured",
+      "task": "extra"
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 97,
+          "catalog_sha256": "a3190386737084eb6d9cdd863cbaceb48894ef6630990a3c52a0aa191e2640fc",
+          "constructor_ns": 449621,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "def total_extra(primero, segundo, extra):\n    return importe(primero) + importe(segundo) + extra\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "textual",
+      "task": "extra"
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 93,
+          "catalog_sha256": "4c3ea642a1fe787a3f2c0a9ae0c931ea19d4be6c596392274fbd992679d06d7b",
+          "constructor_ns": 447798,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "def bajo_tope(primero, segundo, tope):\n    return importe(primero) + importe(segundo) < tope\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "textual",
+      "task": "limite"
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 255,
+          "catalog_sha256": "4c3ea642a1fe787a3f2c0a9ae0c931ea19d4be6c596392274fbd992679d06d7b",
+          "constructor_ns": 425707,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "{\"steps\":[{\"id\":\"a\",\"op\":\"call\",\"target\":\"importe\",\"args\":[\"primero\"]},{\"id\":\"b\",\"op\":\"call\",\"target\":\"importe\",\"args\":[\"segundo\"]},{\"id\":\"total\",\"op\":\"add\",\"args\":[\"a\",\"b\"]},{\"id\":\"aceptable\",\"op\":\"less\",\"args\":[\"total\",\"tope\"]}],\"result\":[\"aceptable\"]}\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "structured",
+      "task": "limite"
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 163,
+          "catalog_sha256": "bae9a451ea4436ac6f8435273811e808a8eeb7912ef8d8ea6d832dc0c3e5dba3",
+          "constructor_ns": 477924,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "{\"steps\":[{\"id\":\"cotizado\",\"op\":\"call\",\"target\":\"importe\",\"args\":[\"base\"]},{\"id\":\"debajo\",\"op\":\"less\",\"args\":[\"cotizado\",\"tope\"]}],\"result\":[\"cotizado\",\"debajo\"]}\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "structured",
+      "task": "detalle"
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 82,
+          "catalog_sha256": "bae9a451ea4436ac6f8435273811e808a8eeb7912ef8d8ea6d832dc0c3e5dba3",
+          "constructor_ns": 387345,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "def detalle(base, tope):\n    cobro = importe(base)\n    return cobro, cobro < tope\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "textual",
+      "task": "detalle"
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 80,
+          "catalog_sha256": "64792e138adc81891156d9aae273044e70d5c7a76c3541d3b483890ce23349af",
+          "constructor_ns": 427099,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "def total(primero, segundo):\n    return importe(primero) + importe(segundo) + 5\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "textual",
+      "task": "actualizar"
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "bytes": 287,
+          "catalog_sha256": "64792e138adc81891156d9aae273044e70d5c7a76c3541d3b483890ce23349af",
+          "constructor_ns": 411760,
+          "cost_usd": null,
+          "diagnostic": null,
+          "input_tokens": null,
+          "model_ms": null,
+          "output_tokens": null,
+          "repairs": [],
+          "text": "{\"steps\":[{\"id\":\"a\",\"op\":\"call\",\"target\":\"importe\",\"args\":[\"primero\"]},{\"id\":\"b\",\"op\":\"call\",\"target\":\"importe\",\"args\":[\"segundo\"]},{\"id\":\"suma\",\"op\":\"add\",\"args\":[\"a\",\"b\"]},{\"id\":\"ajuste\",\"op\":\"literal\",\"value\":5},{\"id\":\"total\",\"op\":\"add\",\"args\":[\"suma\",\"ajuste\"]}],\"result\":[\"total\"]}\n",
+          "vectors": 64
+        }
+      ],
+      "mode": "structured",
+      "task": "actualizar"
+    }
+  ],
+  "provider": false,
+  "summary": {
+    "structured": {
+      "attempts": 4,
+      "final_pass": 4,
+      "first_pass": 4,
+      "median_constructor_ns": 451815.5,
+      "proposal_bytes": 1018,
+      "tasks": 4,
+      "vectors": 256
+    },
+    "textual": {
+      "attempts": 4,
+      "final_pass": 4,
+      "first_pass": 4,
+      "median_constructor_ns": 437448.5,
+      "proposal_bytes": 352,
+      "tasks": 4,
+      "vectors": 256
+    }
+  }
+}

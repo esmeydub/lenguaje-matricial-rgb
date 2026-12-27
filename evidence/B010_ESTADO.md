@@ -1,0 +1,1 @@
+B009 PASS según salida local. B010 pendiente de compilación local. Cinco pruebas de semántica, tipos, referencias, errores y presupuesto. No se modifica B001–B009. Integración C2/regiones/propiedad y serialización pendientes. Rust es herramienta bootstrap.

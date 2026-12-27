@@ -1,0 +1,9 @@
+[package]
+name = "lmrgb-elf"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+lmrgb-cpu = { path = "../cpu" }
+lmrgb-regions = { path = "../../engine/regions" }
+lmrgb-matrix = { path = "../../engine/matrix" }
+lmrgb-format = { path = "../../engine/format" }

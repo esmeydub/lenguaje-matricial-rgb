@@ -1,0 +1,86 @@
+#!/usr/bin/env -S python3 -B
+"""Compile an integrated MRGE0001 source to an audited Linux x86-64 ELF."""
+import argparse
+import os
+from pathlib import Path
+import platform
+import shutil
+import stat
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "benchmarks"))
+
+from h4e.elf import Invalid, MAX_ELF, bounded, parse
+from h4e.verify import compare, publish, vectors
+from h4e.wire import MAX_FILE, read
+from h5_loop.audit import audit_pair
+
+
+def snapshot(source, staged):
+    # All compilation and audit steps consume the same bounded regular file.
+    fd = os.open(source, os.O_RDONLY | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise Invalid("expected a regular .mrg source file")
+        data = stream.read(MAX_FILE + 1)
+    if len(data) > MAX_FILE:
+        raise Invalid("MRGE file limit")
+    staged.write_bytes(data)
+    return read(staged)
+
+
+def build(source, output):
+    if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+        raise Invalid("CPU backend requires Linux x86-64")
+    if os.path.lexists(output):
+        raise FileExistsError(f"ELF destination already exists: {output}")
+    if not output.parent.is_dir():
+        raise Invalid(f"ELF destination directory is missing: {output.parent}")
+
+    with TemporaryDirectory(prefix="mrg-cpu-") as directory:
+        work = Path(directory)
+        staged = work / "source.mrg"
+        program = snapshot(source, staged)
+        for part in ("engine", "backends"):
+            shutil.copytree(ROOT / part, work / part)
+        target = work / "target"
+        env = {**os.environ, "LC_ALL": "C", "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": "-Dunsafe-code"}
+        subprocess.run(
+            ["cargo", "build", "--offline", "--locked", "--release", "--quiet",
+             "--manifest-path", work / "backends/cpu/Cargo.toml",
+             "--bin", "mrg-cpu-candidate", "--example", "b016h4e"],
+            check=True, env=env, timeout=120,
+        )
+        release = target / "release"
+        baseline, candidate = work / "baseline.elf", work / "candidate.elf"
+        subprocess.run([release / "examples/b016h4e", "compile", staged, baseline],
+                       check=True, env=env, timeout=15)
+        subprocess.run([release / "mrg-cpu-candidate", staged, candidate],
+                       check=True, env=env, timeout=15)
+        data = bounded(candidate, MAX_ELF)
+        rewrites = audit_pair(parse(bounded(baseline, MAX_ELF)), parse(data), program)
+        cases = (*vectors(), *((9, index, fuel) for index in (0, 3, 4)
+                                for fuel in (4, 5, 6, 16385, 16386, 16387, 16388)))
+        statuses = compare(program, data, cases)
+        publish(output, data)
+    return rewrites, sum(statuses)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("compile",))
+    parser.add_argument("source", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    try:
+        rewrites, checked = build(args.source, args.output)
+    except (Invalid, OSError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"MRG_CPU_REJECT: {error}\n")
+    print(f"MRG_CPU: PASS rewrites={rewrites} vectors={checked}")
+
+
+if __name__ == "__main__":
+    main()

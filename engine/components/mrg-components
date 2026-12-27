@@ -1,0 +1,51 @@
+#!/usr/bin/env -S python3 -B
+"""Link and execute a Phase 12 component bundle on the regional runtime."""
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
+
+from link import link, path, read
+from m02.model import Definition, Permission, Rejected, Right
+from system import System
+
+
+def permission(text):
+    right, _, target = text.partition(":")
+    return Permission(Right(right), path(target))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bundle", type=Path)
+    sub = parser.add_subparsers(dest="operation", required=True)
+    sub.add_parser("inspect")
+    run = sub.add_parser("run")
+    run.add_argument("entry")
+    run.add_argument("values", nargs="*", type=json.loads)
+    run.add_argument("--grant", action="append", default=[])
+    run.add_argument("--fuel", type=int, required=True)
+    args = parser.parse_args()
+    try:
+        system = System(link(read(args.bundle)))
+        if args.operation == "inspect":
+            snapshot = system.read()
+            result = dict(version=snapshot.version, regions=len(snapshot.regions),
+                          definitions=sum(isinstance(x, Definition) for x in snapshot.regions.values()),
+                          exports=sorted("/".join(key) for key in system.catalog.exports))
+        else:
+            result = asdict(system.run(path(args.entry), tuple(args.values),
+                                       frozenset(map(permission, args.grant)), args.fuel))
+        print(json.dumps(result, sort_keys=True))
+        return int(result.get("error") is not None)
+    except (ValueError, OSError) as error:
+        if isinstance(error, Rejected):
+            parser.exit(1, json.dumps(dict(error=error.code, region=error.region, step=error.step)) + "\n")
+        parser.exit(1, json.dumps(dict(error=str(error))) + "\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,1 @@
+B015-H2 PASS según salida local. H3A pendiente de compilación y ejecución local. 1000 grafos, 4000 entradas por campaña, 1000 presupuestos negativos, seis truncamientos, tres estructuras inválidas y ejemplo 90. Digest FNV no criptográfico.

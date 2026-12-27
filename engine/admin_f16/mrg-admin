@@ -1,0 +1,36 @@
+#!/usr/bin/python3 -B
+"""Open the MRGADM01 desktop application."""
+import argparse
+from pathlib import Path
+import sqlite3
+import sys
+
+from package import load
+from store import Store
+from window import AdminWindow, Gtk
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bundle", type=Path)
+    parser.add_argument("--db", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        package = load(args.bundle)
+        if not Gtk.init_check()[0]:
+            raise ValueError("se requiere una sesión gráfica GTK")
+        store = Store(args.db)
+        try:
+            app = AdminWindow(package, store)
+            app.window.connect("destroy", Gtk.main_quit)
+            app.window.show_all()
+            Gtk.main()
+        finally:
+            store.close()
+    except (OSError, ValueError, sqlite3.Error, RecursionError) as error:
+        parser.exit(1, f"MRG_ADMIN_REJECT: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

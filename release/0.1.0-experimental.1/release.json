@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0-experimental.1",
+  "channel": "experimental",
+  "sdk": "sdk/mrg",
+  "python_module": "mrg_sdk",
+  "profiles": [
+    "MRGE0001",
+    "MRGV0001",
+    "MRGR0001",
+    "MRGM0001",
+    "MRG-COMPONENTS-1",
+    "MRGUI001",
+    "MRGADM01"
+  ],
+  "installation": "source-tree",
+  "validated_os_arch": "Linux x86-64",
+  "distribution": "prepared-locally"
+}

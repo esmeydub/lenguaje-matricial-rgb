@@ -1,0 +1,18 @@
+#![forbid(unsafe_code)]
+// Two U24 inputs, BOOL comparison, lazy branch to U24 add or divide.
+fn compile(p:&[[u8;3]])->Result<Vec<u8>,()> {
+ if p.len()!=7{return Err(())} let op=p[2][0];
+ let j=match op{14=>0x75,15=>0x74,16=>0x73,17=>0x76,_=>return Err(())};
+ if p!=[[4,0,0],[4,1,0],[op,0,1],[18,2,0],[2,0,1],[6,0,1],[7,3,0]] {return Err(())}
+ // cmp edi,esi; inverse condition jumps over true branch (19 bytes).
+ let mut b=vec![0x39,0xf7,j,19];
+ // true: add; status = result > U24; return.
+ b.extend([0x89,0xf8,0x01,0xf0,0x3d,0xff,0xff,0xff,0,0x0f,0x97,0xc2,0x0f,0xb6,0xd2,0xc3,0x90,0x90,0x90,0x90]);
+ // false: if divisor zero return status 2; else unsigned divide.
+ b.extend([0x85,0xf6,0x74,9,0x89,0xf8,0x31,0xd2,0xf7,0xf6,0x31,0xd2,0xc3,0x31,0xc0,0xba,2,0,0,0,0xc3]); Ok(b)
+}
+fn verify(b:&[u8])->bool {
+ // Independent exact template recognition, including branch targets.
+ matches!(b,[0x39,0xf7,0x75|0x74|0x73|0x76,19,0x89,0xf8,0x01,0xf0,0x3d,0xff,0xff,0xff,0,0x0f,0x97,0xc2,0x0f,0xb6,0xd2,0xc3,0x90,0x90,0x90,0x90,0x85,0xf6,0x74,9,0x89,0xf8,0x31,0xd2,0xf7,0xf6,0x31,0xd2,0xc3,0x31,0xc0,0xba,2,0,0,0,0xc3])
+}
+fn main(){let d=std::env::args().nth(1).unwrap();let mut rejected=0;for op in 14..=17 {let p=[[4,0,0],[4,1,0],[op,0,1],[18,2,0],[2,0,1],[6,0,1],[7,3,0]];let b=compile(&p).unwrap();assert!(verify(&b));for i in 0..b.len(){let mut q=b.clone();q[i]^=0x80;assert!(!verify(&q));rejected+=1;}for i in 0..p.len(){assert!(compile(&p[..i]).is_err());rejected+=1;}let mut q=p;q[3][1]=0;assert!(compile(&q).is_err());rejected+=1;std::fs::write(format!("{d}/op{op}.bin"),b).unwrap();}println!("B016D_EMISSION: PASS rejected={rejected}");}

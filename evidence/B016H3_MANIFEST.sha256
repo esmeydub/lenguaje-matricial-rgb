@@ -1,0 +1,4 @@
+303bad743d87f93a7ef81c751f453ee7b904acf2421bf545dc058c51a4746c67  ./backends/cpu/examples/b016h3.rs
+358a6d05a0a8ac226c94da64b70d4e6b32b32d7cb27418f6c3738fe8a07b09a9  ./decisions/ADR-0016H3.md
+c7cc3ff5db89b4d626f6f818a0160467912de0ef53d478ccaead0b5f9b3a1cb3  ./evidence/B016H3_ESTADO.md
+caf3c011259f9d3f20cb43353e57b8508cb741ed59ea0195477ec0fdbfdf808f  ./tests/b016h3_verify.sh

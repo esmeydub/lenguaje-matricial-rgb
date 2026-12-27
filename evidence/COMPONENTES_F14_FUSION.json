@@ -1,0 +1,31 @@
+{
+  "base_total": 314,
+  "base_version": 0,
+  "catalog_sha256": "4248916df42a3fb4ebc95005d4c0f2e4edafddc2e8f3fb44576348e0f4e519a4",
+  "changes": [
+    {
+      "actor": "ia_pedidos",
+      "component_sha256": "c6093d1bef947c344d089bbecb12051002a1862210ea34cae65636eb3f980c86",
+      "generation": 1,
+      "proposal_sha256": "33046da5fe3810d232646af2708797e5cd8812a3469f87c620218ed5056047cd",
+      "region": [
+        "pedidos",
+        "total"
+      ]
+    },
+    {
+      "actor": "ia_tarifas",
+      "component_sha256": "13507612bb0d53a95119a954e64b4bed8fc76a4f058781ac7ba1f41e804e4921",
+      "generation": 1,
+      "proposal_sha256": "13d9f1606b276b5fea105df0a57fd94f354249fe5a0dcf999cd68d9d616bb250",
+      "region": [
+        "tarifas",
+        "cotizar"
+      ]
+    }
+  ],
+  "functional_cases": 130,
+  "merged_total": 339,
+  "publisher": "integrador",
+  "version": 1
+}

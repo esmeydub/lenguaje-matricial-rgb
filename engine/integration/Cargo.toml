@@ -1,0 +1,12 @@
+[package]
+name = "lmrgb-integration"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+lmrgb-format = { path = "../format" }
+lmrgb-matrix = { path = "../matrix" }
+lmrgb-regions = { path = "../regions" }
+lmrgb-regional = { path = "../regional" }
+lmrgb-grammar = { path = "../grammar" }
+lmrgb-types = { path = "../types" }
+lmrgb-graph = { path = "../graph" }

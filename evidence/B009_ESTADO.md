@@ -1,0 +1,1 @@
+B001–B008 aceptados según resultados locales. B009 pendiente de compilación local. Cinco contratos de tipos y trazas lineales. Sin backend, serialización ni prueba integral de seguridad. Pendientes: identidad individual de préstamos, CFG, uniones de estados, permisos regionales y semántica aritmética.

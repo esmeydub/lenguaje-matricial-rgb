@@ -1,0 +1,1 @@
+{"entry":"pedidos/detalle","args":["base","tope"],"inputs":["u24","u24"],"outputs":["u24","bool"],"budget":12,"aliases":["importe"],"resources":[],"edit":false}

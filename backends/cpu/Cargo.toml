@@ -1,0 +1,13 @@
+[package]
+name = "lmrgb-cpu"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+lmrgb-format = { path = "../../engine/format" }
+lmrgb-grammar = { path = "../../engine/grammar" }
+lmrgb-graph = { path = "../../engine/graph" }
+lmrgb-integration = { path = "../../engine/integration" }
+lmrgb-matrix = { path = "../../engine/matrix" }
+lmrgb-regional = { path = "../../engine/regional" }
+lmrgb-regions = { path = "../../engine/regions" }
+lmrgb-types = { path = "../../engine/types" }

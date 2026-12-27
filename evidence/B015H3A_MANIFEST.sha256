@@ -1,0 +1,4 @@
+8ce608091067fb9c9dfa8ea78c726ed448d4e2b1b01a524369df32aed736f53a  ./backends/cpu/examples/b015h3a.rs
+b085b8c5eeeccc830b5de420eab5ba0be3a10ff56966013be1f1488e3a3d7d21  ./decisions/ADR-0015H3A.md
+5a39420d03da5df28bceb41da6f9b7e09fde7b63ccbc002953ad088b7dd7c9f0  ./evidence/B015H3A_ESTADO.md
+bdc6eb9c518cc3e9756bf8f0f585aaa223a471b90828ebcf43dd37b36e9cf2dd  ./tests/b015h3a_verify.sh

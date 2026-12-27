@@ -1,0 +1,161 @@
+#!/usr/bin/env -S python3 -B
+"""Compile and execute the MRGR0001 vector reduction with Vulkan."""
+import argparse
+from hashlib import sha256
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import stat
+from statistics import median
+import subprocess
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+from profile import MAX_COUNT, c, decode, glsl
+
+HERE = Path(__file__).resolve().parent
+CFLAGS = ("-std=c11", "-O3", "-march=native", "-Wall", "-Wextra", "-Werror")
+GLFLAGS = ("--target-env=vulkan1.2", "-O", "-fshader-stage=compute")
+METRICS = ("cpu_ns", "upload_ns", "kernel_ns", "download_ns", "vulkan_total_ns",
+           "host_upload_ns", "submit_wait_ns", "host_download_ns")
+
+
+def invoke(command, **options):
+    start = perf_counter_ns()
+    result = subprocess.run(command, check=True, timeout=120, **options)
+    return result.stdout, perf_counter_ns() - start
+
+
+def build(work):
+    gl, spv, source, cpu, exe = (work / name for name in ("sum.comp", "sum.spv", "cpu.c", "cpu.o", "runner"))
+    gl.write_text(glsl(), encoding="ascii")
+    source.write_text(c(), encoding="ascii")
+    _, compile_spv = invoke(["glslc", *GLFLAGS, gl, "-o", spv])
+    _, compile_cpu = invoke(["gcc", *CFLAGS, "-c", source, "-o", cpu])
+    _, build_host = invoke(["gcc", *CFLAGS, HERE / "runner.c", HERE / "job.c", HERE.parent / "device.c",
+                           cpu, "-lvulkan", "-o", exe])
+    return spv, exe, dict(spirv_ns=compile_spv, cpu_ns=compile_cpu, harness_ns=build_host),         dict(spirv_bytes=spv.stat().st_size, cpu_object_bytes=cpu.stat().st_size, harness_bytes=exe.stat().st_size)
+
+
+def snapshot(path, target):
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size % 4 or info.st_size > MAX_COUNT * 4:
+            raise ValueError("expected regular u32 vector with up to 4194304 elements")
+        data = stream.read(info.st_size + 1)
+        if len(data) != info.st_size:
+            raise ValueError("input length changed")
+    target.write_bytes(data)
+    return len(data) // 4
+
+
+def stats(v):
+    ordered = sorted(v)
+    p50 = median(v)
+    return dict(p50=p50, p95=ordered[math.ceil(.95 * len(v)) - 1],
+                p99=ordered[math.ceil(.99 * len(v)) - 1],
+                mad=median(abs(x - p50) for x in v), samples=v)
+
+
+def parse(stdout, count):
+    device = None
+    rss = None
+    data = {}
+    for line in stdout.splitlines():
+        tag, *words = line.split("\t")
+        if tag == "device":
+            kind, name, driver, info, api, version, bits, setup = words
+            device = dict(type=int(kind), name=name, driver=driver, info=info, vulkan_version=int(api),
+                          driver_version=int(version), timestamp_bits=int(bits), initialization_ns=int(setup))
+        elif tag == "allocation":
+            n, local, stage, flags, groups, setup = map(int, words)
+            data[n] = dict(device_allocated_bytes=local, staging_allocated_bytes=stage, staging_flags=flags,
+                           groups=groups, setup_ns=setup, logical_upload_bytes=4 * n,
+                           logical_download_bytes=12, samples=[])
+        elif tag == "sample":
+            n, *sample = map(int, words)
+            data[n]["samples"].append(sample)
+        elif tag == "rss":
+            rss = int(words[0])
+        else:
+            raise ValueError("invalid measurement tag")
+    if device is None or rss is None or len(data) != (7 if count == 21 else 12):
+        raise ValueError("missing native measurements")
+    for row in data.values():
+        samples = row.pop("samples")
+        if len(samples) != count or any(len(s) != len(METRICS) or sum(s[5:]) != s[4] for s in samples):
+            raise ValueError("invalid measurement samples")
+        row["timing"] = {metric: stats(values) for metric, values in zip(METRICS, zip(*samples), strict=True)}
+    return device, data, rss
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="mode", required=True)
+    for mode in ("run", "verify", "bench"):
+        command = commands.add_parser(mode)
+        command.add_argument("source", type=Path)
+        command.add_argument("--device", choices=("gpu", "integrated", "discrete", "software"), default="gpu")
+        if mode == "run":
+            command.add_argument("vector", type=Path)
+            command.add_argument("output", type=Path)
+        if mode == "bench":
+            command.add_argument("--record", type=Path)
+    args = parser.parse_args()
+    output = getattr(args, "output", None) or getattr(args, "record", None)
+    try:
+        if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+            raise ValueError("requires Linux x86-64")
+        if output and os.path.lexists(output):
+            raise FileExistsError(output)
+        source = decode(args.source)
+        with TemporaryDirectory(prefix="mrg-reduction-") as folder:
+            work = Path(folder)
+            if args.mode == "run":
+                staged = work / "vector.u32"
+                n = snapshot(args.vector, staged)
+                if n == 0:
+                    with output.open("xb") as stream:
+                        stream.write(bytes(12))
+                    print("MRG_REDUCTION_RUN: PASS elements=0")
+                    return
+            spv, exe, times, sizes = build(work)
+            base = [exe, spv, args.mode, args.device]
+            if args.mode == "run":
+                data, _ = invoke([*base, str(n), staged], capture_output=True)
+                if len(data) != 12:
+                    raise ValueError("invalid scalar length")
+                with output.open("xb") as stream:
+                    stream.write(data)
+                print(f"MRG_REDUCTION_RUN: PASS elements={n}")
+                return
+            stdout, elapsed = invoke(base, capture_output=True, text=True)
+            count = 21 if args.mode == "bench" else 5
+            device, rows, rss = parse(stdout, count)
+            if output:
+                report = dict(device=device, measurements=rows, host_peak_rss_kib=rss, process_ns=elapsed,
+                              compilation=times, artifacts=sizes, cflags=CFLAGS, glflags=GLFLAGS,
+                              gcc=invoke(["gcc", "--version"], capture_output=True, text=True)[0].splitlines()[0],
+                              glslc=invoke(["glslc", "--version"], capture_output=True, text=True)[0].splitlines()[0],
+                              platform=platform.platform(), affinity=sorted(os.sched_getaffinity(0)), seed=162001,
+                              samples=count, warmups=5, source_sha256=sha256(source).hexdigest(),
+                              spirv_sha256=sha256(spv.read_bytes()).hexdigest())
+                with output.open("x", encoding="utf8") as stream:
+                    json.dump(report, stream, indent=2, sort_keys=True)
+                    stream.write("\n")
+            label = "physical" if device["type"] in (1, 2) else "software"
+            print(f"MRG_REDUCTION_{args.mode.upper()}: PASS device={device['name']} type={label} sizes={len(rows)}")
+    except subprocess.CalledProcessError as error:
+        message = error.stderr
+        if isinstance(message, bytes):
+            message = message.decode(errors="replace")
+        parser.exit(77 if error.returncode == 77 else 1, message or f"MRG_REDUCTION_REJECT: {error}\n")
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        parser.exit(1, f"MRG_REDUCTION_REJECT: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

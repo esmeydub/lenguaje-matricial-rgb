@@ -1,0 +1,95 @@
+{
+  "platform": "Linux-7.0.10-jah-24.6-x86_64-with-glibc2.43",
+  "python": "3.14.10",
+  "samples_per_native": 512,
+  "samples_per_parser": 1024,
+  "seed": 170019,
+  "targets": {
+    "admin_bundle": {
+      "accepted": 82,
+      "failure_types": {},
+      "rejected": 942,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "author_json": {
+      "accepted": 64,
+      "failure_types": {},
+      "rejected": 960,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "author_text": {
+      "accepted": 72,
+      "failure_types": {},
+      "rejected": 952,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "components": {
+      "accepted": 65,
+      "failure_types": {},
+      "rejected": 959,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "elf_structure": {
+      "accepted": 272,
+      "failure_types": {},
+      "rejected": 752,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "gpu_matmul": {
+      "accepted": 64,
+      "failure_types": {},
+      "rejected": 960,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "gpu_reduction": {
+      "accepted": 64,
+      "failure_types": {},
+      "rejected": 960,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "gpu_vector": {
+      "accepted": 69,
+      "failure_types": {},
+      "rejected": 955,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "native_cpu": {
+      "accepted": 32,
+      "failure_types": {},
+      "rejected": 480,
+      "seeds": 11,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "native_h4e": {
+      "accepted": 32,
+      "failure_types": {},
+      "rejected": 480,
+      "seeds": 11,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "ui_bundle": {
+      "accepted": 115,
+      "failure_types": {},
+      "rejected": 909,
+      "timeouts": 0,
+      "unexpected": 0
+    },
+    "wire_h4e": {
+      "accepted": 149,
+      "failure_types": {},
+      "rejected": 875,
+      "timeouts": 0,
+      "unexpected": 0
+    }
+  }
+}

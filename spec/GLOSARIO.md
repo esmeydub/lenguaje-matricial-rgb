@@ -1,0 +1,12 @@
+# Glosario inicial
+- Píxel: unidad lógica RGB888 localizada mediante X,Y.
+- Matriz: conjunto rectangular de unidades.
+- Región: agrupación estructural tipada, pendiente de gramática.
+- Referencia: identificador lógico, no dirección física arbitraria.
+- Propiedad: autoridad sobre vida y acceso de un recurso.
+- Capacidad: permiso explícito para un efecto.
+- Canonicalidad: representación inequívoca según reglas aprobadas.
+- ISA: conjunto de instrucciones de máquina.
+- AOT: compilación anticipada.
+- ADR: registro de decisión arquitectónica.
+- Base de confianza: componentes de cuya corrección dependen las garantías.

@@ -1,0 +1,313 @@
+{
+  "requests": {
+    "batch_auto": {
+      "backend": "discrete",
+      "budget_bytes": 268435456,
+      "cpu_batch_ns": 1124988768,
+      "download_bytes": 4194304,
+      "estimates": [
+        {
+          "cpu_per_request_ns": 70311798,
+          "device_budget_bytes": 25182208,
+          "download_ns": 353568,
+          "fingerprint": [
+            "NVIDIA RTX 2000 Ada Generation Laptop GPU",
+            2309537856
+          ],
+          "gpu_batch_ns": 767563268,
+          "gpu_per_request_ns": 5010928,
+          "kernel_ns": 2996224,
+          "kind": "discrete",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 687388420,
+          "upload_ns": 673440
+        },
+        {
+          "cpu_per_request_ns": 70834309,
+          "device_budget_bytes": 25182208,
+          "download_ns": 124236,
+          "fingerprint": [
+            "AMD Radeon 780M Graphics (RADV PHOENIX)",
+            109056006
+          ],
+          "gpu_batch_ns": 850163026,
+          "gpu_per_request_ns": 12075984,
+          "kernel_ns": 10408496,
+          "kind": "integrated",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 656947282,
+          "upload_ns": 209558
+        }
+      ],
+      "operation": "matmul",
+      "probe_ns": 225508180,
+      "reason": "estimated_advantage",
+      "repetitions": 16,
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "timing": {
+        "build_ns": 391459461,
+        "device_setup_ns": 91800583,
+        "download_ns": 5612800,
+        "kernel_ns": 47961088,
+        "request_total_ns": 89141370,
+        "upload_ns": 11070656
+      },
+      "upload_bytes": 8388608,
+      "wall_ns": 836860663
+    },
+    "batch_cpu": {
+      "backend": "cpu",
+      "budget_bytes": 268435456,
+      "cpu_batch_ns": 1124988768,
+      "download_bytes": 4194304,
+      "estimates": [
+        {
+          "cpu_per_request_ns": 70311798,
+          "device_budget_bytes": 25182208,
+          "download_ns": 353568,
+          "fingerprint": [
+            "NVIDIA RTX 2000 Ada Generation Laptop GPU",
+            2309537856
+          ],
+          "gpu_batch_ns": 767563268,
+          "gpu_per_request_ns": 5010928,
+          "kernel_ns": 2996224,
+          "kind": "discrete",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 687388420,
+          "upload_ns": 673440
+        },
+        {
+          "cpu_per_request_ns": 70834309,
+          "device_budget_bytes": 25182208,
+          "download_ns": 124236,
+          "fingerprint": [
+            "AMD Radeon 780M Graphics (RADV PHOENIX)",
+            109056006
+          ],
+          "gpu_batch_ns": 850163026,
+          "gpu_per_request_ns": 12075984,
+          "kernel_ns": 10408496,
+          "kind": "integrated",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 656947282,
+          "upload_ns": 209558
+        }
+      ],
+      "operation": "matmul",
+      "probe_ns": 0,
+      "reason": "forced_cpu",
+      "repetitions": 16,
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "timing": {
+        "build_ns": 115520527,
+        "device_setup_ns": 0,
+        "download_ns": 0,
+        "kernel_ns": 0,
+        "request_total_ns": 1093812157,
+        "upload_ns": 0
+      },
+      "upload_bytes": 8388608,
+      "wall_ns": 1225612693
+    },
+    "batch_low_budget": {
+      "backend": "cpu",
+      "budget_bytes": 1048576,
+      "cpu_batch_ns": 1124988768,
+      "download_bytes": 4194304,
+      "estimates": [
+        {
+          "cpu_per_request_ns": 70311798,
+          "device_budget_bytes": 25182208,
+          "download_ns": 353568,
+          "fingerprint": [
+            "NVIDIA RTX 2000 Ada Generation Laptop GPU",
+            2309537856
+          ],
+          "gpu_batch_ns": 767563268,
+          "gpu_per_request_ns": 5010928,
+          "kernel_ns": 2996224,
+          "kind": "discrete",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 687388420,
+          "upload_ns": 673440
+        },
+        {
+          "cpu_per_request_ns": 70834309,
+          "device_budget_bytes": 25182208,
+          "download_ns": 124236,
+          "fingerprint": [
+            "AMD Radeon 780M Graphics (RADV PHOENIX)",
+            109056006
+          ],
+          "gpu_batch_ns": 850163026,
+          "gpu_per_request_ns": 12075984,
+          "kernel_ns": 10408496,
+          "kind": "integrated",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 656947282,
+          "upload_ns": 209558
+        }
+      ],
+      "operation": "matmul",
+      "probe_ns": 0,
+      "reason": "memory_budget",
+      "repetitions": 16,
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "timing": {
+        "build_ns": 109150456,
+        "device_setup_ns": 0,
+        "download_ns": 0,
+        "kernel_ns": 0,
+        "request_total_ns": 1169606245,
+        "upload_ns": 0
+      },
+      "upload_bytes": 8388608,
+      "wall_ns": 1295377535
+    },
+    "gpu_failure": {
+      "backend": "cpu",
+      "budget_bytes": 268435456,
+      "cpu_batch_ns": 1124988768,
+      "download_bytes": 4194304,
+      "estimates": [
+        {
+          "cpu_per_request_ns": 70311798,
+          "device_budget_bytes": 25182208,
+          "download_ns": 353568,
+          "fingerprint": [
+            "NVIDIA RTX 2000 Ada Generation Laptop GPU",
+            2309537856
+          ],
+          "gpu_batch_ns": 767563268,
+          "gpu_per_request_ns": 5010928,
+          "kernel_ns": 2996224,
+          "kind": "discrete",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 687388420,
+          "upload_ns": 673440
+        },
+        {
+          "cpu_per_request_ns": 70834309,
+          "device_budget_bytes": 25182208,
+          "download_ns": 124236,
+          "fingerprint": [
+            "AMD Radeon 780M Graphics (RADV PHOENIX)",
+            109056006
+          ],
+          "gpu_batch_ns": 850163026,
+          "gpu_per_request_ns": 12075984,
+          "kernel_ns": 10408496,
+          "kind": "integrated",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 656947282,
+          "upload_ns": 209558
+        }
+      ],
+      "failed_gpu": "discrete",
+      "gpu_error": "test shader compiler failure",
+      "operation": "matmul",
+      "probe_ns": 220318771,
+      "reason": "gpu_execution_failed",
+      "repetitions": 16,
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "timing": {
+        "build_ns": 107261987,
+        "device_setup_ns": 0,
+        "download_ns": 0,
+        "kernel_ns": 0,
+        "request_total_ns": 1088075820,
+        "upload_ns": 0
+      },
+      "upload_bytes": 8388608,
+      "wall_ns": 1496512918
+    },
+    "single_auto": {
+      "backend": "cpu",
+      "budget_bytes": 268435456,
+      "cpu_batch_ns": 70311798,
+      "download_bytes": 4194304,
+      "estimates": [
+        {
+          "cpu_per_request_ns": 70311798,
+          "device_budget_bytes": 25182208,
+          "download_ns": 353568,
+          "fingerprint": [
+            "NVIDIA RTX 2000 Ada Generation Laptop GPU",
+            2309537856
+          ],
+          "gpu_batch_ns": 692399348,
+          "gpu_per_request_ns": 5010928,
+          "kernel_ns": 2996224,
+          "kind": "discrete",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 687388420,
+          "upload_ns": 673440
+        },
+        {
+          "cpu_per_request_ns": 70834309,
+          "device_budget_bytes": 25182208,
+          "download_ns": 124236,
+          "fingerprint": [
+            "AMD Radeon 780M Graphics (RADV PHOENIX)",
+            109056006
+          ],
+          "gpu_batch_ns": 669023266,
+          "gpu_per_request_ns": 12075984,
+          "kernel_ns": 10408496,
+          "kind": "integrated",
+          "probe_reserve_ns": 160000000,
+          "source": "measured",
+          "startup_ns": 656947282,
+          "upload_ns": 209558
+        }
+      ],
+      "operation": "matmul",
+      "probe_ns": 0,
+      "reason": "cold_or_transfer_cost",
+      "repetitions": 1,
+      "shape": [
+        1024,
+        1024,
+        1024
+      ],
+      "timing": {
+        "build_ns": 115198114,
+        "device_setup_ns": 0,
+        "download_ns": 0,
+        "kernel_ns": 0,
+        "request_total_ns": 68826384,
+        "upload_ns": 0
+      },
+      "upload_bytes": 8388608,
+      "wall_ns": 203425231
+    }
+  },
+  "result_sha256": "497a71aa94be1f1b5baca55dbb7d753e264d5bb411d8f175cac63fc6d71104a6",
+  "seed": 164001
+}
